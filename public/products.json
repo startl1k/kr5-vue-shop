@@ -1,0 +1,68 @@
+[
+  {
+    "id": 1,
+    "title": "Настольная лампа",
+    "category": "light",
+    "price": 2490,
+    "rating": 4.7,
+    "isAvailable": true,
+    "image": "lamp.svg",
+    "description": "Регулируемый свет для чтения и работы. Компактное основание освобождает место на столе, а направленный свет помогает сосредоточиться.",
+    "feature": "Регулируемый наклон"
+  },
+  {
+    "id": 2,
+    "title": "Блокнот",
+    "category": "accessories",
+    "price": 590,
+    "rating": 4.8,
+    "isAvailable": true,
+    "image": "notebook.svg",
+    "description": "Плотная бумага и удобная разметка в точку. Для планов, заметок и идей, которые хочется сохранить.",
+    "feature": "80 листов, формат A5"
+  },
+  {
+    "id": 3,
+    "title": "Термокружка",
+    "category": "accessories",
+    "price": 1290,
+    "rating": 4.6,
+    "isAvailable": true,
+    "image": "cup.svg",
+    "description": "Сохраняет температуру напитка в течение дня. Удобна на рабочем столе и в дороге.",
+    "feature": "Объём 400 мл"
+  },
+  {
+    "id": 4,
+    "title": "Лампа для чтения",
+    "category": "light",
+    "price": 3190,
+    "rating": 4.9,
+    "isAvailable": false,
+    "image": "lamp.svg",
+    "description": "Мягкое направленное освещение для вечернего чтения. Лаконичный силуэт вписывается в домашний кабинет.",
+    "feature": "Тёплый свет"
+  },
+  {
+    "id": 5,
+    "title": "Блокнот для эскизов",
+    "category": "accessories",
+    "price": 890,
+    "rating": 4.8,
+    "isAvailable": true,
+    "image": "notebook.svg",
+    "description": "Нелинованные страницы для набросков, схем и свободных заметок. Надёжная обложка защищает записи.",
+    "feature": "Бумага 120 г/м²"
+  },
+  {
+    "id": 6,
+    "title": "Термокружка дорожная",
+    "category": "accessories",
+    "price": 1790,
+    "rating": 4.7,
+    "isAvailable": true,
+    "image": "cup.svg",
+    "description": "Любимый напиток всегда под рукой. Увеличенный объём для длинного рабочего дня.",
+    "feature": "Объём 500 мл"
+  }
+]
