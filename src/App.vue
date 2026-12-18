@@ -2,6 +2,7 @@
 import { watchEffect } from "vue";
 import AppHeader from "./components/AppHeader.vue";
 import AppFooter from "./components/AppFooter.vue";
+import BackToTop from "./components/BackToTop.vue";
 import { useShop, storageWarning } from "./stores/shop";
 const { theme } = useShop();
 watchEffect(() => (document.documentElement.dataset.theme = theme.value));
@@ -16,4 +17,5 @@ watchEffect(() => (document.documentElement.dataset.theme = theme.value));
     <RouterView />
   </main>
   <AppFooter />
+  <BackToTop />
 </template>
