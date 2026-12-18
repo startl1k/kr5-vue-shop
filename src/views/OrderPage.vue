@@ -6,10 +6,12 @@ import { useShop } from "../stores/shop";
 import { readStorage, writeStorage, removeStorage } from "../utils/storage";
 import { validateForm } from "../utils/formValidation";
 import { submitOrder } from "../api/ordersApi";
+import { usesServer } from "../api/config";
+import { totals, money, productPrice } from "../utils/productUtils";
 import FormField from "../components/FormField.vue";
 import LoadState from "../components/LoadState.vue";
 const route = useRoute(),
-  { cart } = useShop();
+  { cart, promo, clearCart } = useShop();
 const { products, loading, error, load } = useProducts();
 const defaults = () => ({
   name: "",
@@ -17,11 +19,12 @@ const defaults = () => ({
   phone: "",
   productId: "",
   comment: "",
+  address: "",
   agreement: false,
 });
 const initial = defaults(),
   saved = readStorage("shop-draft", {});
-for (const key of ["name", "email", "phone", "productId", "comment"])
+for (const key of ["name", "email", "phone", "productId", "comment", "address"])
   if (typeof saved?.[key] === "string") initial[key] = saved[key];
 const form = reactive(initial),
   errors = ref({}),
@@ -30,6 +33,15 @@ const form = reactive(initial),
   sendError = ref(""),
   saveDraft = ref(false),
   draftMessage = ref("");
+const orderItems = computed(() =>
+  cart.value
+    .map((row) => ({
+      ...row,
+      product: products.value.find((p) => p.id === row.id),
+    }))
+    .filter((row) => row.product?.isAvailable),
+);
+const orderTotals = computed(() => totals(orderItems.value, promo.value));
 const cartAvailable = computed(() =>
   cart.value.some((item) =>
     products.value.some((p) => p.id === item.id && p.isAvailable),
@@ -90,13 +102,27 @@ async function submit() {
   success.value = "";
   sendError.value = "";
   try {
-    const result = await submitOrder({ ...form });
+    const isCartOrder = form.productId === "cart";
+    const result = await submitOrder({
+      ...form,
+      ...(usesServer && form.productId === "cart"
+        ? {
+            cart: cart.value.filter((item) =>
+              products.value.some((p) => p.id === item.id && p.isAvailable),
+            ),
+          }
+        : {}),
+    });
+    if (isCartOrder) clearCart();
     saveDraft.value = false;
     removeStorage("shop-draft");
     Object.assign(form, defaults());
     draftMessage.value = "";
-    success.value = `Заявка ${result.id} успешно подготовлена. Это имитация: данные никуда не отправлены.`;
+    success.value = usesServer
+      ? `Заявка ${result.id} успешно подготовлена сервером. Это учебный ответ: контакты не сохранены, заказ не создан.`
+      : `Заявка ${result.id} успешно подготовлена. Это имитация: данные никуда не отправлены.`;
   } catch (e) {
+    if (e.fields) errors.value = e.fields;
     sendError.value = e.message;
   } finally {
     sending.value = false;
@@ -112,7 +138,11 @@ const fields = [
   <section class="page-head">
     <p class="eyebrow">Следующий шаг / Заявка</p>
     <h1>Давайте начнём<br />с хороших вещей.</h1>
-    <p>Учебная заявка: без оплаты и передачи данных на сервер.</p>
+    <p v-if="usesServer">
+      Учебная заявка: контакты отправляются локальному Go-серверу для проверки,
+      но не сохраняются. Оплата не выполняется.
+    </p>
+    <p v-else>Учебная заявка: без оплаты и передачи данных на сервер.</p>
   </section>
   <div class="order-layout">
     <form class="order-form" novalidate @submit.prevent="submit">
@@ -162,6 +192,22 @@ const fields = [
             </select></FormField
           ></LoadState
         ><FormField
+          v-if="form.productId === 'cart'"
+          id="address"
+          label="Адрес доставки *"
+          :error="errors.address"
+          v-slot="field"
+        >
+          <input
+            id="address"
+            v-model="form.address"
+            autocomplete="street-address"
+            maxlength="300"
+            required
+            :aria-invalid="field.invalid"
+            :aria-describedby="field.describedby"
+          /> </FormField
+        ><FormField
           id="comment"
           label="Комментарий"
           :error="errors.comment"
@@ -197,8 +243,13 @@ const fields = [
         </p>
         <div class="actions">
           <button class="button" type="submit" :disabled="loading || !!error">
-            {{ sending ? "Подготовка…" : "Подготовить заявку ↗" }}</button
-          ><button type="button" class="text-button" @click="clearDraft">
+            {{
+              sending ? "Подготовка…" : "Подготовить заявку ↗"
+            }}</button><button
+            type="button"
+            class="text-button"
+            @click="clearDraft"
+          >
             Очистить черновик
           </button>
         </div>
@@ -211,6 +262,27 @@ const fields = [
       <p v-if="sendError" role="alert" class="notice error">{{ sendError }}</p>
     </form>
     <aside class="order-aside">
+      <section
+        v-if="form.productId === 'cart' && orderItems.length"
+        aria-label="Итог заказа"
+        class="order-summary"
+      >
+        <h2>Ваш заказ</h2>
+        <p v-for="item in orderItems" :key="item.id">
+          {{ item.product.title }} × {{ item.quantity }} —
+          {{ money(productPrice(item.product) * item.quantity) }}
+        </p>
+        <p>Товары со скидками: {{ money(orderTotals.subtotal) }}</p>
+        <p>
+          Промокод {{ promo || "не применён" }}: −{{
+            money(orderTotals.discount)
+          }}
+        </p>
+        <p>Доставка: бесплатно (учебная)</p>
+        <p>
+          <strong>Итого: {{ money(orderTotals.total) }}</strong>
+        </p>
+      </section>
       <p class="eyebrow">Как это работает</p>
       <h2>Без спешки.<br />Без оплаты.</h2>
       <p>
@@ -218,8 +290,13 @@ const fields = [
         подготовит демонстрационный номер заявки.
       </p>
       <p>
-        Контакты не передаются на сервер. Корзина остаётся у вас — её можно
-        изменить в любой момент.
+        {{
+          usesServer
+            ? "Контакты проверяются локальным сервером без сохранения."
+            : "Контакты не передаются на сервер."
+        }}
+        После успешной заявки на корзину она очищается. Заявка на отдельный
+        товар или вопрос не изменяет корзину.
       </p>
       <RouterLink to="/cart">Открыть корзину →</RouterLink>
     </aside>

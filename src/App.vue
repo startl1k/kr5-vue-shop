@@ -1,6 +1,7 @@
 <script setup>
 import { watchEffect } from "vue";
 import AppHeader from "./components/AppHeader.vue";
+import AppFooter from "./components/AppFooter.vue";
 import { useShop, storageWarning } from "./stores/shop";
 const { theme } = useShop();
 watchEffect(() => (document.documentElement.dataset.theme = theme.value));
@@ -14,11 +15,5 @@ watchEffect(() => (document.documentElement.dataset.theme = theme.value));
     </p>
     <RouterView />
   </main>
-  <footer class="container footer">
-    <RouterLink to="/" class="brand">ShopProject<span> / </span></RouterLink>
-    <p>Вещи для работы. Пространство для идей.</p>
-    <small
-      >КР №5 · Vue 3 · Учебный магазин, без оплаты и реальных заказов.</small
-    >
-  </footer>
+  <AppFooter />
 </template>

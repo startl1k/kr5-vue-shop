@@ -2,12 +2,17 @@
 import { ref, computed } from "vue";
 import { useShop } from "../stores/shop";
 import { useProducts } from "../composables/useProducts";
-import { money, totals, normalize } from "../utils/productUtils";
+import {
+  money,
+  totals,
+  normalize,
+  productPrice,
+  isPromoCode,
+} from "../utils/productUtils";
 import LoadState from "../components/LoadState.vue";
-const { cart, remove, setQuantity } = useShop();
+const { cart, remove, setQuantity, clearCart, promo: applied } = useShop();
 const { products, loading, error, load } = useProducts();
-const code = ref(""),
-  applied = ref(""),
+const code = ref(applied.value),
   message = ref("");
 const items = computed(() =>
   cart.value.map((x) => ({
@@ -20,7 +25,9 @@ const validItems = computed(() =>
 );
 const summary = computed(() => totals(validItems.value, applied.value));
 function apply() {
-  applied.value = normalize(code.value) === "work10" ? "WORK10" : "";
+  applied.value = isPromoCode(code.value)
+    ? normalize(code.value).toUpperCase()
+    : "";
   message.value = applied.value
     ? "Скидка 10% применена."
     : "Промокод не найден. Попробуйте WORK10.";
@@ -43,7 +50,11 @@ function apply() {
               </h2></RouterLink
             >
             <p>
-              {{ item.product ? money(item.product.price) : "Цена недоступна" }}
+              {{
+                item.product
+                  ? money(productPrice(item.product))
+                  : "Цена недоступна"
+              }}
             </p>
             <p v-if="!item.product?.isAvailable" class="field-error">
               Недоступен, не включён в сумму заявки.
@@ -67,6 +78,7 @@ function apply() {
           </div>
           <button class="text-button" @click="remove(item.id)">Удалить</button>
         </article>
+        <button class="text-button" @click="clearCart">Очистить корзину</button>
       </div>
       <aside class="summary">
         <h2>Итого</h2>
@@ -81,7 +93,24 @@ function apply() {
             </button>
           </div>
         </form>
-        <p role="status">{{ message }}</p>
+        <p role="status">
+          {{
+            message ||
+            (applied
+              ? `Промокод ${applied} применён: −10%.`
+              : "WORK10 или WELCOME10 — скидка 10%.")
+          }}
+        </p>
+        <button
+          v-if="applied"
+          class="text-button"
+          @click="
+            applied = '';
+            message = 'Промокод убран.';
+          "
+        >
+          Убрать промокод
+        </button>
         <dl>
           <dt>Товары</dt>
           <dd>{{ money(summary.subtotal) }}</dd>

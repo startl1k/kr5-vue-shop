@@ -6,6 +6,7 @@ const cart = ref(
     ? rawCart
         .filter(
           (x) =>
+            x &&
             Number.isInteger(x.id) &&
             Number.isInteger(x.quantity) &&
             x.quantity > 0 &&
@@ -20,6 +21,8 @@ const favorites = ref(
     ? [...new Set(rawFavorites.filter(Number.isInteger))]
     : [],
 );
+const promo = ref(readStorage("shop-promo", ""));
+if (!["WORK10", "WELCOME10"].includes(promo.value)) promo.value = "";
 const theme = ref(
   readStorage("shop-theme", "light") === "dark" ? "dark" : "light",
 );
@@ -28,6 +31,7 @@ for (const [key, state] of [
   ["shop-cart", cart],
   ["shop-favorites", favorites],
   ["shop-theme", theme],
+  ["shop-promo", promo],
 ])
   watch(
     state,
@@ -63,6 +67,11 @@ export function useShop() {
   }
   return {
     cart,
+    promo,
+    clearCart: () => {
+      cart.value = [];
+      promo.value = "";
+    },
     favorites,
     theme,
     add,

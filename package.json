@@ -9,9 +9,13 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:go": "vite build --mode go",
+    "server": "go run ./backend",
+    "test:go": "go test ./...",
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:live": "vite build --base ./"
   },
   "dependencies": {
     "vue": "^3.5.26",

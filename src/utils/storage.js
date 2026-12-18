@@ -16,7 +16,8 @@ export function writeStorage(key, value) {
 export function removeStorage(key) {
   try {
     localStorage.removeItem(key);
+    return true;
   } catch {
-    /* Storage may be disabled. */
+    return false;
   }
 }

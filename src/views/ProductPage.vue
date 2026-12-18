@@ -3,7 +3,12 @@ import { ref, watch, onBeforeUnmount } from "vue";
 import { useRoute } from "vue-router";
 import { getProductById } from "../api/productsApi";
 import { useShop } from "../stores/shop";
-import { money, categories } from "../utils/productUtils";
+import {
+  money,
+  categories,
+  productPrice,
+  getProductStatus,
+} from "../utils/productUtils";
 import LoadState from "../components/LoadState.vue";
 const route = useRoute(),
   { add, favorites, toggleFavorite } = useShop();
@@ -57,9 +62,15 @@ onBeforeUnmount(() => controller?.abort());
           <dt>Рейтинг</dt>
           <dd>★ {{ product.rating }} / 5</dd>
           <dt>Наличие</dt>
-          <dd>{{ product.isAvailable ? "В наличии" : "Нет в наличии" }}</dd>
+          <dd>{{ getProductStatus(product) }}</dd>
         </dl>
-        <p class="detail-price">{{ money(product.price) }}</p>
+        <p class="detail-price">
+          <del v-if="product.discountPercent">{{ money(product.price) }} </del
+          >{{ money(productPrice(product))
+          }}<small v-if="product.discountPercent">
+            (−{{ product.discountPercent }}%)</small
+          >
+        </p>
         <div class="actions">
           <button
             class="button"
@@ -69,8 +80,7 @@ onBeforeUnmount(() => controller?.abort());
               added = true;
             "
           >
-            {{ added ? "Добавлено · ещё +" : "В корзину +" }}</button
-          ><button
+            {{ added ? "Добавлено · ещё +" : "В корзину +" }}</button><button
             class="button secondary"
             :aria-pressed="favorites.includes(product.id)"
             @click="toggleFavorite(product.id)"

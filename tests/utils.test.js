@@ -55,7 +55,7 @@ test("сортировка не изменяет оригинал", () => {
 test("сумма, скидка и пустая корзина", () => {
   assert.deepEqual(
     totals([{ product: products[0], quantity: 2 }], " WORK10 "),
-    { subtotal: 4980, discount: 498, total: 4482 },
+    { subtotal: 4482, discount: 448.2, total: 4033.8 },
   );
   assert.deepEqual(totals([]), { subtotal: 0, discount: 0, total: 0 });
   assert.equal(

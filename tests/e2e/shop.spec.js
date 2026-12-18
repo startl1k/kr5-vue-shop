@@ -29,13 +29,11 @@ test("обязательные маршруты, изображения и чи�
   }
   expect(errors).toEqual([]);
 });
-test("каталог: поиск, фильтр, сортировка, пустая выдача и пагинация", async ({
+test("каталог: 12 товаров, поиск, фильтр, сортировка и пустая выдача", async ({
   page,
 }) => {
   await page.goto("#/catalog");
-  await expect(page.locator(".product-card")).toHaveCount(3);
-  await page.getByRole("button", { name: "2", exact: true }).click();
-  await expect(page.locator(".product-card")).toHaveCount(3);
+  await expect(page.locator(".product-card")).toHaveCount(12);
   await page.getByLabel("Поиск по названию").fill("лампа");
   await expect(page.locator(".product-card")).toHaveCount(2);
   await page.getByLabel("Только в наличии").check();
@@ -47,7 +45,7 @@ test("каталог: поиск, фильтр, сортировка, пуста
   await page.getByLabel("Сортировка").selectOption("price-asc");
   await expect(
     page.locator(".product-card").first().getByRole("heading"),
-  ).toHaveText("Блокнот");
+  ).toHaveText("Термокружка");
   await page.getByLabel("Поиск по названию").fill("несуществующий");
   await expect(
     page.getByRole("heading", { name: "Ничего не найдено" }),
@@ -67,7 +65,7 @@ test("корзина, промокод, избранное, сохранение
   await page.getByRole("button", { name: "Увеличить количество:" }).click();
   await page.getByLabel("Промокод").fill("WORK10");
   await page.getByRole("button", { name: "Применить" }).click();
-  await expect(page.locator(".summary strong")).toContainText("4 482");
+  await expect(page.locator(".summary strong")).toContainText("4 033,8");
   await page.getByRole("link", { name: "Подготовить заявку" }).click();
   await expect(page.getByLabel("Товар или тема")).toHaveValue("cart");
   await page.goto("#/favorites");
@@ -112,7 +110,7 @@ test("ошибка загрузки и повторная попытка", async
   await expect(page.getByRole("alert")).toContainText("Не удалось загрузить");
   await page.unroute("**/products.json");
   await page.getByRole("button", { name: "Повторить загрузку" }).click();
-  await expect(page.locator(".product-card")).toHaveCount(3);
+  await expect(page.locator(".product-card")).toHaveCount(12);
 });
 test("пустые данные и повреждённое хранилище", async ({ page }) => {
   await page.addInitScript(() => {

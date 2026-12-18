@@ -1,6 +1,11 @@
 <script setup>
 import { ref } from "vue";
-import { money, categories } from "../utils/productUtils";
+import {
+  money,
+  categories,
+  productPrice,
+  getProductStatus,
+} from "../utils/productUtils";
 import { useShop } from "../stores/shop";
 defineProps({ product: { type: Object, required: true } });
 const { favorites, toggleFavorite, add } = useShop();
@@ -32,7 +37,7 @@ function addProduct(product) {
     </div>
     <div class="card-body">
       <p class="eyebrow">
-        {{ product.isAvailable ? "В наличии" : "Ожидается" }}
+        {{ getProductStatus(product) }}
         <span>★ {{ product.rating }}</span>
       </p>
       <h2>
@@ -42,7 +47,12 @@ function addProduct(product) {
       </h2>
       <p class="description">{{ product.description }}</p>
       <div class="card-bottom">
-        <strong>{{ money(product.price) }}</strong
+        <strong
+          ><del v-if="product.discountPercent">{{ money(product.price) }} </del
+          >{{ money(productPrice(product))
+          }}<small v-if="product.discountPercent">
+            (−{{ product.discountPercent }}%)</small
+          ></strong
         ><button
           :disabled="!product.isAvailable"
           class="button"

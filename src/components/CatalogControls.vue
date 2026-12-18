@@ -48,6 +48,7 @@ const emit = defineEmits(["update:modelValue", "reset"]);
         <option value="title">По названию</option>
       </select>
     </div>
+    <fieldset class="price-filter"><legend>Цена, ₽</legend><div class="price-inputs"><label>От<input type="number" min="0" inputmode="numeric" :value="modelValue.minPrice" placeholder="0" @input="emit('update:modelValue', { ...modelValue, minPrice: $event.target.value })"></label><label>До<input type="number" min="0" inputmode="numeric" :value="modelValue.maxPrice" placeholder="Любая" @input="emit('update:modelValue', { ...modelValue, maxPrice: $event.target.value })"></label></div></fieldset>
     <label class="checkbox"
       ><input
         type="checkbox"
