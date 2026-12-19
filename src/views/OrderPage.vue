@@ -148,9 +148,27 @@ async function submit() {
   }
 }
 const fields = [
-  { id: "name", label: "Имя *", type: "text", autocomplete: "name" },
-  { id: "email", label: "E-mail *", type: "email", autocomplete: "email" },
-  { id: "phone", label: "Телефон *", type: "tel", autocomplete: "tel" },
+  {
+    id: "name",
+    label: "Имя *",
+    type: "text",
+    autocomplete: "name",
+    placeholder: "Например, Александр",
+  },
+  {
+    id: "email",
+    label: "E-mail *",
+    type: "email",
+    autocomplete: "email",
+    placeholder: "Например, name@example.com",
+  },
+  {
+    id: "phone",
+    label: "Телефон *",
+    type: "tel",
+    autocomplete: "tel",
+    placeholder: "Например, +7 (999) 123-45-67",
+  },
 ];
 </script>
 <template>
@@ -186,7 +204,7 @@ const fields = [
             :type="f.type"
             :autocomplete="f.autocomplete"
             :maxlength="f.id === 'name' ? 80 : f.id === 'email' ? 150 : 30"
-            :placeholder="f.id === 'phone' ? '+7 (999) 123-45-67' : undefined"
+            :placeholder="f.placeholder"
             :aria-invalid="field.invalid"
             :aria-describedby="field.describedby"
             required /></FormField
@@ -203,7 +221,9 @@ const fields = [
               :aria-describedby="field.describedby"
               required
             >
-              <option value="">Выберите тему</option>
+              <option value="">
+                Выберите товар или тему, например «Вопрос о магазине»
+              </option>
               <option value="question">Вопрос о магазине</option>
               <option v-if="cartAvailable" value="cart">
                 Товары из корзины
@@ -229,6 +249,7 @@ const fields = [
             id="address"
             v-model="form.address"
             autocomplete="street-address"
+            placeholder="Например, г. Москва, ул. Примерная, д. 1, кв. 10"
             maxlength="300"
             required
             :aria-invalid="field.invalid"
@@ -243,6 +264,7 @@ const fields = [
           <textarea
             id="comment"
             v-model="form.comment"
+            placeholder="Например, подскажите, когда настольная лампа появится в наличии?"
             rows="4"
             maxlength="1000"
             :aria-invalid="field.invalid"

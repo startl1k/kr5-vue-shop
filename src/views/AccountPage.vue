@@ -54,6 +54,7 @@ const fields = [
     label: "Имя",
     type: "text",
     autocomplete: "name",
+    placeholder: "Например, Александр",
     max: 80,
     required: true,
   },
@@ -62,6 +63,7 @@ const fields = [
     label: "E-mail",
     type: "email",
     autocomplete: "email",
+    placeholder: "Например, name@example.com",
     max: 150,
     required: true,
   },
@@ -70,6 +72,7 @@ const fields = [
     label: "Город",
     type: "text",
     autocomplete: "address-level2",
+    placeholder: "Например, Москва",
     max: 100,
     required: false,
   },
@@ -128,6 +131,7 @@ const fields = [
             :required="f.required"
             :maxlength="f.max"
             :autocomplete="f.autocomplete"
+            :placeholder="f.placeholder"
             :aria-invalid="field.invalid"
             :aria-describedby="field.describedby"
           />
