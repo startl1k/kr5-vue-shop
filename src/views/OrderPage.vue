@@ -5,6 +5,7 @@ import { useProducts } from "../composables/useProducts";
 import { useShop } from "../stores/shop";
 import { readStorage, writeStorage, removeStorage } from "../utils/storage";
 import { validateForm } from "../utils/formValidation";
+import { useFormValidation } from "../composables/useFormValidation";
 import { submitOrder } from "../api/ordersApi";
 import { usesServer } from "../api/config";
 import { totals, money, productPrice } from "../utils/productUtils";
@@ -27,7 +28,7 @@ const initial = defaults(),
 for (const key of ["name", "email", "phone", "productId", "comment", "address"])
   if (typeof saved?.[key] === "string") initial[key] = saved[key];
 const form = reactive(initial),
-  errors = ref({}),
+  serverErrors = ref({}),
   sending = ref(false),
   success = ref(""),
   sendError = ref(""),
@@ -47,6 +48,29 @@ const cartAvailable = computed(() =>
     products.value.some((p) => p.id === item.id && p.isAvailable),
   ),
 );
+function validateOrder() {
+  const result = validateForm(form);
+  if (
+    form.productId &&
+    (form.productId === "cart"
+      ? !cartAvailable.value
+      : !["question", ...products.value.map((p) => String(p.id))].includes(
+          form.productId,
+        ))
+  )
+    result.productId = "Выберите доступную тему заявки.";
+  return result;
+}
+const {
+  errors: clientErrors,
+  touch,
+  check,
+  reset,
+} = useFormValidation(validateOrder, { product: "productId" });
+const errors = computed(() => ({
+  ...clientErrors.value,
+  ...serverErrors.value,
+}));
 watch(
   () => route.query.product,
   (value) => {
@@ -58,6 +82,8 @@ watch(
   form,
   () => {
     success.value = "";
+    sendError.value = "";
+    serverErrors.value = {};
     if (saveDraft.value) persistDraft();
   },
   { flush: "sync" },
@@ -83,21 +109,13 @@ function clearDraft() {
   saveDraft.value = false;
   removeStorage("shop-draft");
   Object.assign(form, defaults());
-  errors.value = {};
+  reset();
+  serverErrors.value = {};
   draftMessage.value = "Черновик очищен.";
 }
 async function submit() {
   if (sending.value) return;
-  errors.value = validateForm(form);
-  if (
-    form.productId === "cart"
-      ? !cartAvailable.value
-      : !["question", ...products.value.map((p) => String(p.id))].includes(
-          form.productId,
-        )
-  )
-    errors.value.productId = "Выберите доступную тему заявки.";
-  if (Object.keys(errors.value).length) return;
+  if (!check()) return;
   sending.value = true;
   success.value = "";
   sendError.value = "";
@@ -117,12 +135,13 @@ async function submit() {
     saveDraft.value = false;
     removeStorage("shop-draft");
     Object.assign(form, defaults());
+    reset();
     draftMessage.value = "";
     success.value = usesServer
       ? `Заявка ${result.id} успешно подготовлена сервером. Это учебный ответ: контакты не сохранены, заказ не создан.`
       : `Заявка ${result.id} успешно подготовлена. Это имитация: данные никуда не отправлены.`;
   } catch (e) {
-    if (e.fields) errors.value = e.fields;
+    if (e.fields) serverErrors.value = e.fields;
     sendError.value = e.message;
   } finally {
     sending.value = false;
@@ -145,7 +164,13 @@ const fields = [
     <p v-else>Учебная заявка: без оплаты и передачи данных на сервер.</p>
   </section>
   <div class="order-layout">
-    <form class="order-form" novalidate @submit.prevent="submit">
+    <form
+      class="order-form"
+      novalidate
+      @submit.prevent="submit"
+      @focusout="touch"
+      @change="touch"
+    >
       <fieldset :disabled="sending">
         <legend class="sr-only">Контактные данные и заявка</legend>
         <FormField
@@ -160,6 +185,8 @@ const fields = [
             v-model="form[f.id]"
             :type="f.type"
             :autocomplete="f.autocomplete"
+            :maxlength="f.id === 'name' ? 80 : f.id === 'email' ? 150 : 30"
+            :placeholder="f.id === 'phone' ? '+7 (999) 123-45-67' : undefined"
             :aria-invalid="field.invalid"
             :aria-describedby="field.describedby"
             required /></FormField
@@ -223,6 +250,7 @@ const fields = [
           ></textarea></FormField
         ><label class="checkbox"
           ><input
+            id="agreement"
             v-model="form.agreement"
             type="checkbox"
             :aria-invalid="!!errors.agreement"

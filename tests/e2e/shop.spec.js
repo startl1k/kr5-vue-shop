@@ -19,13 +19,15 @@ test("обязательные маршруты, изображения и чи�
     await page.goto(`#${route}`);
     await expect(page.getByRole("heading", { level: 1 })).toContainText(title);
     await expect(page.getByText("Загружаем товары…")).toHaveCount(0);
-    expect(
-      await page
-        .locator("img")
-        .evaluateAll((images) =>
-          images.every((i) => i.complete && i.naturalWidth > 0),
-        ),
-    ).toBe(true);
+    await expect
+      .poll(() =>
+        page
+          .locator("img")
+          .evaluateAll((images) =>
+            images.every((i) => i.complete && i.naturalWidth > 0),
+          ),
+      )
+      .toBe(true);
   }
   expect(errors).toEqual([]);
 });
@@ -86,7 +88,7 @@ test("форма: ошибки, черновик и успешная имита�
   await page.getByLabel("E-mail *").fill("непочта");
   await page.getByLabel("Телефон *").fill("123");
   await submit.click();
-  await expect(page.getByText("Введите корректный e-mail.")).toBeVisible();
+  await expect(page.locator("#email-error")).toBeVisible();
   await page.getByLabel("E-mail *").fill("test@example.com");
   await page.getByLabel("Телефон *").fill("+7 999 123-45-67");
   await page.getByLabel("Товар или тема").selectOption("1");

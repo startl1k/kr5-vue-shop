@@ -46,6 +46,8 @@ test("КР4: скидки, сохранение промокода, итог и 
   await page
     .getByLabel("Имя *", { exact: true })
     .fill("<img src=x onerror=alert(1)>");
+  await expect(page.locator("#name-error")).toBeVisible();
+  await page.getByLabel("Имя *", { exact: true }).fill("Тестовый Пользователь");
   await page.getByLabel("E-mail *").fill("test@example.com");
   await page.getByLabel("Телефон *").fill("+79991234567");
   await page.getByLabel("Адрес доставки *").fill("Учебная улица, дом 10");
