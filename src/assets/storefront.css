@@ -9,3 +9,11 @@ h1 em,h2 em{font-family:Georgia,serif;font-style:italic;font-weight:400;color:va
 /* Keep the sticky header height predictable at every breakpoint. */
 .header-inner{padding-block:0;flex-wrap:nowrap}.header nav{width:auto;order:initial}.page-head h1{overflow-wrap:anywhere}.product-detail .detail-image img{mix-blend-mode:normal}.profile-form{min-width:0}.account-layout>section,.catalog-results{min-width:0}.header nav a,.tool-link,.text-button{transition:color .2s}.profile-form label input[type=checkbox]{flex-shrink:0}
 @media(max-width:760px){.header-inner{flex-wrap:wrap}.header nav{width:100%;order:4}.header nav.is-open{display:flex}.controls>.search{grid-column:1/-1}.story-symbol{letter-spacing:-12px;padding-right:12px}.hero-visual>img{width:100%}.hero-label a{position:static}.price-filter{display:block!important}.price-inputs label{display:flex;align-items:center;gap:7px}.catalog-sidebar{position:static}.catalog-sidebar .controls{position:relative}.cart-item{flex-wrap:wrap}.help-links a{font-size:11px}.help-links a>span{font-size:10px}}
+
+@media (max-width: 760px) {
+  .catalog-layout .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .catalog-layout .card-body { padding: 12px; }
+  .catalog-layout .card-body h2 { font-size: 16px; }
+  .catalog-layout .card-bottom { flex-wrap: wrap; }
+  .catalog-layout .card-bottom .button { padding: 8px 10px; }
+}
