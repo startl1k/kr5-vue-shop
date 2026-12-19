@@ -419,6 +419,9 @@
     gap: 35px 25px;
     padding-block: 40px 30px;
   }
+  .reference-footer-grid > div:first-child {
+    grid-column: 1/-1;
+  }
   .reference-footer-grid > div:last-child {
     grid-column: auto;
   }
@@ -472,7 +475,10 @@
 }
 @media (max-width: 400px) {
   .reference-footer-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
+  }
+  .reference-footer-grid > div:first-child {
+    grid-column: 1/-1;
   }
   .reference-footer-grid > div:last-child {
     grid-column: auto;

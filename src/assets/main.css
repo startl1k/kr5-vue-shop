@@ -793,10 +793,16 @@ dd {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .card-body {
-    padding: 23px;
+    padding: 12px;
+  }
+  .card-body h2 {
+    font-size: 16px;
   }
   .card-bottom {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+  }
+  .card-bottom .button {
+    padding: 8px 10px;
   }
   .product-art img {
     max-height: 270px;
