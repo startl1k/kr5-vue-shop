@@ -790,7 +790,7 @@ dd {
     position: static;
   }
   .product-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .card-body {
     padding: 23px;

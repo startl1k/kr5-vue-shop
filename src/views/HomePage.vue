@@ -30,6 +30,7 @@ const base = import.meta.env.BASE_URL;
       <img
         :src="`${base}images/workspace.svg`"
         alt="Уютное рабочее место: зелёная лампа, блокнот, чашка кофе и керамическая ваза"
+        aria-label="Уютное рабочее место: зелёная лампа, блокнот, чашка кофе и керамическая ваза"
         width="800"
         height="880"
         fetchpriority="high"

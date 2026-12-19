@@ -78,6 +78,7 @@ const mapVisible = ref(false);
           <img
             :src="`${base}images/clock.svg`"
             alt="Настольные часы — время для главного"
+            aria-label="Настольные часы — время для главного"
             width="480"
             height="320"
           />

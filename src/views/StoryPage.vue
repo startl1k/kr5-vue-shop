@@ -26,6 +26,7 @@ const base = import.meta.env.BASE_URL;
       <img
         :src="`${base}images/desk-tray.svg`"
         alt="Деревянный органайзер для рабочего стола"
+        aria-label="Деревянный органайзер для рабочего стола"
         width="480"
         height="320"
       />

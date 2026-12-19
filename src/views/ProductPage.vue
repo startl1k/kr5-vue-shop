@@ -50,6 +50,7 @@ onBeforeUnmount(() => controller?.abort());
           <img
             :src="`${base}images/${product.image}`"
             :alt="product.title"
+            :aria-label="product.title"
             width="480"
             height="320"
           />

@@ -21,11 +21,12 @@ onBeforeUnmount(() => window.removeEventListener("scroll", updateVisibility));
     v-if="visible"
     type="button"
     class="back-to-top"
-    aria-label="Вернуться наверх"
-    title="Вернуться наверх"
+    aria-label="Наверх"
+    title="Наверх"
     @click="scrollToTop"
   >
     <span aria-hidden="true">↑</span>
+    <span>Наверх</span>
   </button>
 </template>
 
@@ -35,20 +36,22 @@ onBeforeUnmount(() => window.removeEventListener("scroll", updateVisibility));
   right: max(20px, env(safe-area-inset-right));
   bottom: max(20px, env(safe-area-inset-bottom));
   z-index: 40;
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 0 16px;
   border: 1px solid var(--line);
-  border-radius: 50%;
+  border-radius: 999px;
   background: var(--accent);
   color: #fff;
   box-shadow: 0 4px 16px rgb(0 0 0 / 18%);
-  font-size: 25px;
+  font-size: 14px;
   line-height: 1;
   cursor: pointer;
 }
+.back-to-top > span:first-child { font-size: 20px; }
 .back-to-top:hover { filter: brightness(1.12); }
 .back-to-top:focus-visible {
   outline: 3px solid var(--ink);

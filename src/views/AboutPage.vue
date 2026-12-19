@@ -62,6 +62,7 @@ const items = [
       <img
         :src="`${base}images/workspace.svg`"
         alt="Рабочее место в спокойных природных оттенках"
+        aria-label="Рабочее место в спокойных природных оттенках"
         width="800"
         height="880"
       />
