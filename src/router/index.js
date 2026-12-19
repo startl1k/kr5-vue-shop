@@ -6,8 +6,8 @@ import OrderPage from "../views/OrderPage.vue";
 import CartPage from "../views/CartPage.vue";
 import NotFoundPage from "../views/NotFoundPage.vue";
 import AboutPage from "../views/AboutPage.vue";
-import FaqPage from "../views/FaqPage.vue";
-import ReviewsPage from "../views/ReviewsPage.vue";
+import StoryPage from "../views/StoryPage.vue";
+import ContactsPage from "../views/ContactsPage.vue";
 import AccountPage from "../views/AccountPage.vue";
 const router = createRouter({
   history: createWebHashHistory(import.meta.env.BASE_URL),
@@ -26,11 +26,11 @@ const router = createRouter({
       meta: { title: "Избранное" },
     },
     { path: "/order", component: OrderPage, meta: { title: "Заявка" } },
-    { path: "/about", component: AboutPage, meta: { title: "О нас" } },
-    { path: "/contacts", component: AboutPage, meta: { title: "Контакты" } },
+    { path: "/about", component: StoryPage, meta: { title: "О нас" } },
+    { path: "/contacts", component: ContactsPage, meta: { title: "Контакты" } },
     { path: "/services", component: AboutPage, meta: { title: "Услуги" } },
-    { path: "/faq", component: FaqPage, meta: { title: "Частые вопросы" } },
-    { path: "/reviews", component: ReviewsPage, meta: { title: "Отзывы" } },
+    { path: "/faq", redirect: "/catalog" },
+    { path: "/reviews", redirect: "/catalog" },
     {
       path: "/account",
       component: AccountPage,

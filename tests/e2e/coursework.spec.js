@@ -16,7 +16,7 @@ test("КР4: вывод функций Vue, модальное окно и ко�
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await page.goto("#/contacts");
-  await expect(page.locator("h1")).toHaveText("Будем на связи.");
+  await expect(page.locator("h1")).toHaveText("Давайте будем на связи.");
 });
 
 test("КР4: скидки, сохранение промокода, итог и оформление корзины", async ({

@@ -96,10 +96,10 @@ const base = import.meta.env.BASE_URL;
       <h2>Покупать спокойно —<br />тоже привычка.</h2>
     </div>
     <div class="help-links">
-      <RouterLink to="/reviews"
-        ><span>Что говорят о вещах</span>Отзывы ↗</RouterLink
-      ><RouterLink to="/faq"
-        ><span>Ответы без лишних слов</span>Частые вопросы ↗</RouterLink
+      <RouterLink to="/catalog"
+        ><span>Что говорят о вещах</span>Отзывы в карточках ↗</RouterLink
+      ><RouterLink to="/catalog"
+        ><span>Ответы без лишних слов</span>Вопросы о товарах ↗</RouterLink
       ><RouterLink to="/services"
         ><span>От выбора до распаковки</span>Наши услуги ↗</RouterLink
       >
